@@ -21,6 +21,25 @@ export function AuthProvider({ children }) {
     };
 
     checkSession();
+
+    const interceptorId = api.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        const requestUrl = error.config?.url || '';
+        const isAuthAttempt =
+          requestUrl.includes('/auth/login') ||
+          requestUrl.includes('/auth/register') ||
+          requestUrl.includes('/auth/me');
+
+        if (error.response?.status === 401 && !isAuthAttempt) {
+          setUser(null);
+        }
+
+        return Promise.reject(error);
+      }
+    );
+
+    return () => api.interceptors.response.eject(interceptorId);
   }, []);
 
   const authenticate = async (mode, values) => {

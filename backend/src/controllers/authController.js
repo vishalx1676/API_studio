@@ -6,13 +6,21 @@ import { signToken } from '../utils/token.js';
 
 const COOKIE_NAME = 'api_studio_token';
 
-// Keep cookie settings in one place so login and logout stay consistent.
-const cookieOptions = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === 'production',
-  sameSite: 'lax',
-  path: '/',
-  maxAge: 7 * 24 * 60 * 60 * 1000,
+// Keep cookie settings in one place so login, register, and logout stay consistent.
+const getCookieOptions = (req) => {
+  const isHttps =
+    req.secure ||
+    req.headers['x-forwarded-proto'] === 'https' ||
+    (process.env.CLIENT_URL || '').startsWith('https://');
+  const isProd = process.env.NODE_ENV === 'production' || isHttps;
+
+  return {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    path: '/',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
 };
 
 const publicUser = (user) => ({
@@ -21,9 +29,9 @@ const publicUser = (user) => ({
   email: user.email,
 });
 
-const sendAuthCookie = (res, userId) => {
+const sendAuthCookie = (req, res, userId) => {
   const token = signToken(userId);
-  res.cookie(COOKIE_NAME, token, cookieOptions);
+  res.cookie(COOKIE_NAME, token, getCookieOptions(req));
 };
 
 export const register = asyncHandler(async (req, res) => {
@@ -50,7 +58,7 @@ export const register = asyncHandler(async (req, res) => {
   const hashedPassword = await bcrypt.hash(password, 12);
   const user = await User.create({ name, email, password: hashedPassword });
 
-  sendAuthCookie(res, user._id.toString());
+  sendAuthCookie(req, res, user._id.toString());
   return res.status(201).json({ user: publicUser(user) });
 });
 
@@ -69,7 +77,7 @@ export const login = asyncHandler(async (req, res) => {
     return res.status(401).json({ message: 'Invalid email or password' });
   }
 
-  sendAuthCookie(res, user._id.toString());
+  sendAuthCookie(req, res, user._id.toString());
   return res.json({ user: publicUser(user) });
 });
 
@@ -77,13 +85,9 @@ export const me = asyncHandler(async (req, res) => {
   return res.json({ user: publicUser(req.user) });
 });
 
-export const logout = asyncHandler(async (_req, res) => {
-  res.clearCookie(COOKIE_NAME, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    path: '/',
-  });
+export const logout = asyncHandler(async (req, res) => {
+  const { maxAge: _maxAge, ...clearOptions } = getCookieOptions(req);
+  res.clearCookie(COOKIE_NAME, clearOptions);
 
   return res.json({ message: 'Logged out successfully' });
 });
