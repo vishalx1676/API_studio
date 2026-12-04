@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { listHistory, getHistory, deleteHistory } from '../controllers/historyController.js';
+import { rerunRequest } from '../controllers/requestController.js';
+import { protect } from '../middleware/authMiddleware.js';
+const router = Router();
+router.use(protect);
+router.get('/', listHistory);
+router.get('/:id', getHistory);
+router.post('/:id/rerun', rerunRequest);
+router.delete('/:id', deleteHistory);
+export default router;

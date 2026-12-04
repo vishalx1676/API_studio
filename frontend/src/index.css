@@ -1,0 +1,129 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #0f172a;
+  background: #ffffff;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: #ffffff;
+  color: #0f172a;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+::selection {
+  background: #c7d2fe;
+  color: #312e81;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Reusable white surface used by the sidebar, panels and cards. */
+.glass {
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+}
+
+.field {
+  width: 100%;
+  padding: 11px 13px;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.field:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.13);
+}
+
+.field::placeholder {
+  color: #94a3b8;
+}
+
+.btn-primary {
+  color: #ffffff;
+  background: #6366f1;
+  box-shadow: 0 5px 14px rgba(99, 102, 241, 0.2);
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-primary:hover {
+  background: #4f46e5;
+  box-shadow: 0 7px 18px rgba(79, 70, 229, 0.22);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  color: #334155;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.btn-secondary:hover {
+  background: #f8fafc;
+}
+
+/* Light-theme equivalents for the utility colors used in the components. */
+.text-white { color: #0f172a; }
+.glass .text-white { color: #0f172a; }
+.text-slate-200, .text-slate-300 { color: #334155; }
+.text-slate-400 { color: #64748b; }
+.text-slate-500 { color: #64748b; }
+.text-slate-600 { color: #64748b; }
+.border-white\/10 { border-color: #e2e8f0; }
+.border-white\/\[\.08\] { border-color: #e2e8f0; }
+.bg-white\/\[\.04\], .bg-white\/5 { background: #f8fafc; }
+.hover\:text-white:hover { color: #312e81; }
+
+.method-get { color: #15803d; }
+.method-post { color: #b45309; }
+.method-put { color: #1d4ed8; }
+.method-patch { color: #7e22ce; }
+.method-delete { color: #be123c; }
+
+.scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+.text-indigo-100 { color: #3730a3; }
+.text-indigo-200 { color: #4338ca; }
+.text-violet-300 { color: #7c3aed; }
+.text-emerald-100\/90 { color: #047857; }
+.btn-primary,
+.btn-primary.text-white {
+  color: #ffffff;
+}
