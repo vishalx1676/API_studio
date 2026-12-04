@@ -8,9 +8,10 @@ const COOKIE_NAME = 'api_studio_token';
 
 // Keep cookie settings in one place so login, register, and logout stay consistent.
 const getCookieOptions = (req) => {
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '');
   const isHttps =
     req.secure ||
-    req.headers['x-forwarded-proto'] === 'https' ||
+    forwardedProto.includes('https') ||
     (process.env.CLIENT_URL || '').startsWith('https://');
   const isProd = process.env.NODE_ENV === 'production' || isHttps;
 

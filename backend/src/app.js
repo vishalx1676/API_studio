@@ -22,15 +22,26 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5174')
   .map((origin) => origin.trim().replace(/\/+$/, ''))
   .filter(Boolean);
 
+const vercelPreviewPatterns = allowedOrigins
+  .map((origin) => origin.match(/^https:\/\/([a-z0-9-]+)\.vercel\.app$/i))
+  .filter(Boolean)
+  .map((match) => new RegExp(`^https://${match[1]}(?:-[a-z0-9-]+)?\\.vercel\\.app$`, 'i'));
+
+const isAllowedOrigin = (origin) => {
+  const normalized = origin.replace(/\/+$/, '');
+  return (
+    allowedOrigins.includes(normalized) ||
+    vercelPreviewPatterns.some((pattern) => pattern.test(normalized))
+  );
+};
+
 // Cookies require credentials:true and an exact frontend origin.
 app.use(cors({
   origin(origin, callback) {
-    if (!origin) return callback(null, true);
-    const normalized = origin.replace(/\/+$/, '');
-    if (allowedOrigins.includes(normalized)) {
+    if (!origin || isAllowedOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Not allowed by CORS'));
+    return callback(null, false);
   },
   credentials: true,
 }));
